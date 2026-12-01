@@ -1,0 +1,132 @@
+\documentclass[UTF8,12pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,listings,newtxtext}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage[hidelinks]{hyperref}
+\SetAlgorithmName{算法}{算法}{算法目录}
+\SetKwInput{In}{输入}\SetKwInput{Out}{输出}
+\SetAlFnt{\small}\DontPrintSemicolon
+\setcounter{tocdepth}{1}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+ keepspaces=true,breaklines=true,showstringspaces=false}
+\newcommand{\hd}[1]{\subsection*{#1}}
+\newcommand{\shot}[1]{\begin{center}\includegraphics[width=\linewidth]{../results/q#1.png}\\
+ \small 图：问题 #1 的终端实跑记录\end{center}}
+\begin{document}
+\pagestyle{plain}
+\hypersetup{pageanchor=false}\begin{titlepage}\centering\vspace*{1cm}
+\includegraphics[width=3.6cm]{assets/cug-emblem.png}\par\vspace{1cm}
+{\LARGE 中国地质大学（武汉）}\par\vspace{1cm}
+{\Large 第四次上机课程报告}\par\vspace{2cm}
+{\Huge\heiti 网络流与工程关键路径}\par\vspace{3cm}
+{\large\begin{tabular}{ll}姓名 & 孙泽龙\\[8pt] 学号 & 20241003223\\[8pt] 班级 & 191242\end{tabular}}
+\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}\tableofcontents\clearpage\pagenumbering{arabic}
+\section{有向网络的最大流}
+\hd{问题理解}
+求从源点 $s$ 到汇点 $t$ 的最大输送量。图中数字是单向弧的容量，不是必须送出的流量。下文用数字 $i$ 简记原图中的 $v_i$。
+\begin{center}\includegraphics[width=.82\linewidth]{assets/image1.png}\\\small 图：题面给出的容量网络\end{center}
+\hd{模型建立}
+记弧集为 $E$，弧容量为 $u_{ij}$，实际流量为 $x_{ij}$。设 $b_s=1,b_t=-1$，其余节点 $b_i=0$。目标及约束为
+\[
+\max F,\qquad
+\sum_{j:(i,j)\in E}x_{ij}-\sum_{j:(j,i)\in E}x_{ji}=b_iF,\qquad
+0\le x_{ij}\le u_{ij}.
+\]
+源点净流出等于汇点净流入；中间节点既不产生也不消耗流量。
+\clearpage
+\hd{求解策略}
+网络规模小，选用 Edmonds--Karp 算法。每次广度优先搜索找到一条弧数最少的增广路；反向残量弧允许撤回先前的分配。
+\par\noindent\begin{algorithm}[H]\caption{最短增广路求最大流}
+\In{有向弧、容量、源点和汇点}\Out{流值 $F$ 与逐弧流量 $x$}
+初始化 $x=0$ 和残量网络\;
+\While{广度优先搜索能从 $s$ 到达 $t$}{
+沿父指针恢复路径 $P$，取路径最小残量 $\delta$\;
+\ForEach{$P$ 中的残量弧}{\eIf{正向弧}{原弧流量加 $\delta$}{原弧流量减 $\delta$}}
+更新正反向残量\;}
+\end{algorithm}
+\hd{结果验证}
+表中给出一组最优解。以节点 6 为例，两条入弧各送入 5，恰好用满其至汇点的容量 10。
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrlrr@{}}\toprule
+弧 & 容量 & 流量 & 弧 & 容量 & 流量\\\midrule
+$s\to1$&15&9&$3\to6$&5&5\\
+$s\to2$&12&11&$4\to6$&6&5\\
+$1\to3$&10&9&$4\to7$&6&6\\
+$2\to3$&4&0&$5\to t$&5&4\\
+$2\to4$&15&11&$6\to t$&10&10\\
+$3\to5$&4&4&$7\to t$&8&6\\\bottomrule
+\end{tabular*}\end{center}
+取源侧 $S=\{s,1,2,3,4,6\}$，其余点位于汇侧。从 $S$ 指向汇侧的弧只有 $3\to5$、$4\to7$ 和 $6\to t$，其容量之和为 $4+6+10=20$。任意可行流均不可能超过这个数。表中源点送出 $9+11=20$，汇点收到 $4+10+6=20$，故最大流为 20。程序另行枚举全部 $2^7=128$ 个割，并逐点检查守恒、逐弧检查上下界。
+\shot{1}
+\clearpage\section{最大流下的最小费用}
+\hd{问题理解}
+同时给流量与成本定目标时，先确定最大流量，再在该流量下比较总费用；否则零流就能取得零成本。原图未给括号图例，主解按（容量，单位费用）读取。$2\to1$ 标注末尾多出的逗号不表示第三个参数。
+\begin{center}\includegraphics[width=.62\linewidth]{assets/image2.png}\\\small 图：带有二元标注的原始网络\end{center}
+\hd{模型建立}
+沿用上一题的容量与节点平衡约束，第一阶段得到 $F^*=\max F$。令 $c_{ij}$ 为单位流量的费用，第二阶段求
+\[
+ \min_x\ C=\sum_{(i,j)\in E}c_{ij}x_{ij},\qquad F=F^* .
+\]
+\hd{求解策略}
+程序调用 NetworkX 的最大流最小费用接口：先求最大流值，再以该值设定源汇供需，求最小费用可行流。这样不用人为选取权重来折算两个目标。小图另用四重有限枚举独立验证两个阶段。
+\par\noindent\begin{algorithm}[H]\caption{两阶段优化与独立对照}
+\In{有向图、容量 $u$、费用 $c$}\Out{最大流量与该流量下的最低费用}
+求最大流 $F^*$；固定供需为 $F^*$ 求最低费用 $C^*$\;
+\ForEach{四条自由弧在容量内的整数取值}{
+按节点守恒补全其余弧\;
+\If{所有弧满足上下界}{按流量降序、费用升序保留最优记录}}
+比较两种方法的 $(F^*,C^*)$\;
+\end{algorithm}
+\clearpage\hd{结果验证}
+\begin{center}\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+弧 &容量 & 单位费用 & 流量 & 费用小计\\\midrule
+$s\to1$&10&4&3&12\\$s\to2$&8&1&8&8\\
+$2\to1$&5&2&4&8\\$1\to t$&7&1&7&7\\
+$1\to3$&2&6&0&0\\$2\to3$&10&3&4&12\\
+$3\to t$&4&2&4&8\\\bottomrule\end{tabular*}\end{center}
+两条入汇弧容量之和是 $7+4=11$；方案同时用满两弧，因此达到最大流。其费用为 $12+8+8+7+0+12+8=55$。
+
+为验证最低费用，令 $(a,b,c,d)=(x_{s1},x_{s2},x_{21},x_{13})$。剩余弧流量分别为 $x_{1t}=a+c-d$、$x_{23}=b-c$、$x_{3t}=d+b-c$。按各弧容量枚举并剔除越界方案，得到同一最优值。整数容量和供需下，网络流存在整数最优解，因此该检查不会漏掉更优的分数解。
+
+若按（单位费用，容量）读图，入汇容量变为 $1+2=3$。此时 $s\to1$ 送 3，其中 1 直接送至 $t$，2 经节点 3 转送。流量为 3，费用为 $3\times10+1\times7+2\times2+2\times4=49$。反序模型也通过独立枚举。
+\shot{2}
+\clearpage\section{作业开工时间与关键路径}
+\hd{问题理解}
+把开工时刻取为第 0 天，仅考虑题面列出的前序约束，不额外假设人员或设备互斥。多个前序必须全部完成；没有后继的作业也必须在项目结束前完成。“最慢的路径”指累计工期最长的依赖链，不是单项耗时最长的作业。
+\hd{模型建立}
+设 $d_i$ 为工期，$t_i$ 为开工时刻，$P_i,Q_i$ 分别为前序、后继集合。求最早完工时间：
+\[
+\min T,\quad t_i\ge0,\quad t_j\ge t_i+d_i\ (j\in Q_i),\quad
+T\ge t_i+d_i\ (\forall i).
+\]
+在最短总工期 $T^*$ 下分别求每项的最早、最迟开工时刻。最早开工 $ES_i=\max_{p\in P_i}(ES_p+d_p)$，无前序取 0；最迟开工 $LS_i=\min_{j\in Q_i}LS_j-d_i$，无后继取 $T^*-d_i$。
+\hd{求解策略}
+依赖关系无环，按拓扑序正推，只需在各汇合点取最晚完成的前序；再逆序取最早需要开工的后继。两遍递推均只需遍历作业和依赖边。
+\par\noindent\begin{algorithm}[H]\caption{拓扑递推与关键路径核验}
+\In{作业、工期及前序集合}\Out{$ES,LS$、总工期和关键路径}
+\ForEach{拓扑序中的 $i$}{\eIf{$P_i$ 为空}{$ES_i\gets0$}{按前序完成时刻的最大值设置 $ES_i$}}
+$T^*\gets\max_i(ES_i+d_i)$\;
+\ForEach{逆拓扑序中的 $i$}{\eIf{$Q_i$ 为空}{$LS_i\gets T^*-d_i$}{$LS_i\gets\min_{j\in Q_i} LS_j-d_i$}}
+枚举起点到终点的路径，保留工期等于 $T^*$ 的路径\;
+\end{algorithm}
+\clearpage\hd{结果验证}
+\begin{center}\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clrrrr@{}}\toprule
+作业 & 前序 & 工期（天） & $ES$ & $LS$ & 总时差\\\midrule
+A&无&5&0&1&1\\B&无&10&0&0&0\\C&无&11&0&5&5\\
+D&B&4&10&12&2\\E&A&4&5&6&1\\F&C,D&15&14&16&2\\
+G&B,E&21&10&10&0\\H&B,E&35&10&16&6\\I&B,E&25&10&11&1\\
+J&F,G,I&15&35&36&1\\K&F,G&20&31&31&0\\\bottomrule
+\end{tabular*}\end{center}
+例如，G 须等 B 在第 10 天、E 在第 9 天完成，故最早第 10 天开工。它的后继 J、K 最迟分别在第 36、31 天开工，故 G 最迟也必须在第 $31-21=10$ 天开工。终端作业 H、J、K 最早分别在第 45、50、51 天结束。
+
+总时差 $LS-ES$ 为零的 B、G、K 构成唯一关键路径，工期 $10+21+20=51$ 天。H 虽然单项工期最长，却有 6 天时差。独立校验遍历全部 12 条起终路径：逐作业比较最长前缀、后缀与递推值，且分别检查最早和最迟方案中的每条前序约束。
+\shot{3}
+\clearpage\appendix\section{求解与校验程序}
+以下直接引用本次运行的源文件，输入数据另见提交包中的 \texttt{results/input.json}。
+\lstinputlisting[lastline=31]{../src/solve.py}
+\clearpage\noindent\textbf{割容量与费用枚举校验}\par
+\lstinputlisting[firstline=32,lastline=53]{../src/solve.py}
+\clearpage\noindent\textbf{作业调度与程序入口}\par
+\lstinputlisting[firstline=54]{../src/solve.py}
+\end{document}
