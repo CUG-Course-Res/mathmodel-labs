@@ -1,13 +1,13 @@
 # 数学建模第三次上机
 
-孙泽龙，20241003223，191242。三题分别为彩电生产优化与灵敏度、KKT 二次规划、
+三题分别为彩电生产优化与灵敏度、KKT 二次规划、
 有向最小费用路线。原始题目未规定强制 Word，采用可编辑 LaTeX 与 PDF。
 
 ## 目录
 
 | 路径 | 职责 |
 | --- | --- |
-| `docs/assginment/` | 原始 DOCX，保留已有目录拼写与原件 |
+| `docs/assignment/第三次上机题目.docx` | 原始题目 |
 | `docs/solution_notes.md` | 题意、建模口径与证据说明 |
 | `docs/latex/` | 报告、必要原图和校徽；生成表格在 `generated/` |
 | `src/solve.py`、`src/verify.py` | 实际求解、独立校验与回归测试 |
@@ -16,11 +16,12 @@
 | `results/screenshots/` | 用户补充的真实终端截图及操作说明 |
 | `results/figures/` | 可再生成结果图，非截图 |
 | `scripts/` | 材料生成、报告编译、提交打包 |
-| `submission/` | 已含三题真实终端截图的 PDF 与提交 ZIP |
+| `submission/` | 在本地生成的报告 PDF 和提交 ZIP，不随仓库分发 |
 
 ## 环境准备
 
-Python 3.12 或更高版本；依赖见 `requirements.txt`。
+在 `project-03/` 下使用 Python 3.12 或更高版本，依赖见 `requirements.txt`。
+如果项目移动过，请先另存旧的 `.venv/`，再按下方命令在当前位置新建环境，避免启动脚本引用原路径。
 报告需要 XeLaTeX、latexmk 及 ctex、algorithm2e、listings 等常用 TeX 包。
 项目已保留必要原图，正常重跑不需再次提取。
 只有缺少原图时，素材脚本需要 Inkscape 导出 WMF 公式，
@@ -77,8 +78,9 @@ bash scripts/build_report.sh --report-only
 .venv/bin/python scripts/package_submission.py
 ```
 
-输出为 `submission/数学建模第三次上机报告_孙泽龙_20241003223.pdf`
+输出为 `submission/数学建模第三次上机报告.pdf`
 及 `submission/project-03_提交材料.zip`。
+只有一份带后缀的旧报告时，打包脚本也可读取该 PDF，按短名入包，不改原件。
 PDF 目录页用罗马数字，正文从 1 开始，封面无页码。
 附录使用 `lstinputlisting` 直接引用 `src/` 与 Python 辅助脚本，不重复保存源码。
 
@@ -99,8 +101,8 @@ PDF 目录页用罗马数字，正文从 1 开始，封面无页码。
 
 ## 版本管理与清理
 
-未初始化 Git、未提交、未推送。`.gitignore` 保留原题、输入、源码、校徽、
-原图、真实截图和文本日志，忽略最终产物、生成图、生成表格及计算结果、
+本项目由上机仓库 `mathmodel-labs` 统一管理。Git 跟踪原题、输入、源码、校徽、
+原图、真实截图和文本日志。`.gitignore` 排除了提交包、生成图、生成表格及计算结果、
 虚拟环境和 Python/LaTeX 缓存，屏蔽常见密钥及私有配置。
 校验图片和编译缓存仅用于检查；删除本次 `.build/` 不影响已有源文件或最终 PDF。
 不要用全目录清理命令删除原材料或历史工作。

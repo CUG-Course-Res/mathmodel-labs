@@ -2,7 +2,7 @@
 
 ## 材料与交付
 
-原件：`assginment/第三次上机题目.docx`，保留原目录拼写，不修改原件。
+原始题目：[第三次上机题目.docx](assignment/第三次上机题目.docx)。
 文档有三题，没有强制 Word、指定软件、截止日期或报告模板要求。
 第二题公式为 OLE/WMF 对象，第三题图为 Visio/EMF 对象，已逐图读取；
 单纯抽取 DOCX 文字会漏掉这些内容。`latex/assets/original_*.png`

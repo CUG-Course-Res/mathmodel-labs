@@ -2,31 +2,18 @@
 
 三道题分别为装货优化、车间比赛安排和旅行商问题。报告包含建模分析、符号、公式、算法伪代码、实际终端截图及完整代码附录。
 
-## 提交文件
+## 阅读与复现
 
-- `submission/数学建模第二次上机报告_孙泽龙.pdf`：当前报告，20 页，含真实运行截图和完整代码附录。
-- `submission/project-02_提交材料.zip`：包含当前 PDF、源程序、LaTeX 源文件、题目及结果材料的完整提交包。解压后保留本项目目录结构，不包含历史版本、缓存或压缩包自身。
+- [原始题目](docs/assignment/数学建模第二次上机题目.docx) 与 [建模笔记](docs/solution_notes.md)：各题的假设、公式和求解结果。
+- [报告 PDF](docs/latex/main.pdf) 与 [LaTeX 主稿](docs/latex/main.tex)：仓库内的报告可直接阅读。主稿从 [src/](src/) 引用程序。
+- [运行记录](results/logs/) 与 [终端截图](results/screenshots/)：保留实际运行证据；`results/figures/` 中的示意图可另行生成。
 
-仅需上传报告时使用 PDF；需要一并提交代码和材料时使用提交包。项目仅保留当前版本，旧 Word、旧源码压缩包和历史排版文件已删除。
+## 本地提交文件
 
-## 目录
+- `submission/数学建模第二次上机报告.pdf`：重新编译生成的报告。
+- `submission/project-02_提交材料.zip`：PDF、源程序、报告主稿、题目、运行记录和复现脚本，以及本地已有的结果示意图。
 
-```text
-project-02/
-├── src/                  # 求解与结果校验程序
-├── docs/
-│   ├── assignment/       # 原始作业要求
-│   ├── latex/            # 当前报告的 main.tex 与所用图片
-│   └── solution_notes.md # 建模与结果笔记
-├── results/
-│   ├── logs/             # 前期运行日志
-│   ├── figures/          # 结果示意图，不是运行截图
-│   └── screenshots/      # 四张实际终端截图原件
-├── scripts/              # 构建报告、生成示意图和打包工具
-├── submission/           # 当前 PDF 与提交压缩包
-├── requirements.txt
-└── README.md
-```
+打包时优先使用上述短文件名；如果只有一份以“数学建模第二次上机报告_”开头的旧版 PDF，脚本会将它按短名写入 ZIP，不会修改原 PDF。旧文件名中的编号与封面不一致，以封面为准。如需保留历史提交包，请在独立副本里重新打包，避免覆盖原 ZIP。
 
 ## 运行程序
 
@@ -73,10 +60,4 @@ python3 scripts/package_submission.py
 
 ## Git 管理
 
-项目内的 `.gitignore` 同样适用于在上级 `mathmodel/` 初始化 Git 的情况，无需另建子仓库。
-
-应跟踪 `src/`、`scripts/`、README、依赖清单、原始题目、建模笔记、LaTeX 源文件及所用图片、实际终端截图原件和文本运行日志。
-
-`submission/` 内的 PDF 与提交压缩包、`results/figures/` 内的生成图表、本地虚拟环境、密钥配置、系统和编辑器临时文件、Python 缓存及 LaTeX 编译缓存均已排除。PDF 和提交包仍保留在本地；拉取仓库后可以按上述命令重新生成。
-
-忽略规则不会自动移除已经被 Git 跟踪的文件；若以后调整规则，需单独处理此前已跟踪的生成物。
+本项目由上一级的 `mathmodel-labs` 仓库统一管理。Git 保留题目、源码、建模笔记、报告主稿及图片、报告 PDF、真实截图和运行日志。`submission/`、`results/figures/`、虚拟环境和编译缓存不随仓库分发。重新编译只写入 `submission/`，不会替换 `docs/latex/main.pdf`。

@@ -10,5 +10,4 @@ cd "$ROOT/docs/latex"
 latexmk -xelatex -interaction=nonstopmode -halt-on-error \
   "-outdir=$BUILD_DIR" main.tex
 mkdir -p "$ROOT/submission"
-cp "$BUILD_DIR/main.pdf" \
-  "$ROOT/submission/数学建模第二次上机报告_孙泽龙.pdf"
+cp "$BUILD_DIR/main.pdf" "$ROOT/submission/数学建模第二次上机报告.pdf"

@@ -112,7 +112,7 @@ def main():
     fig.savefig(ROOT/"results/figures/shortest_path.png", dpi=200)
     plt.close(fig)
     # Preserve extracted originals on routine runs.
-    with zipfile.ZipFile(ROOT/"docs/assginment/第三次上机题目.docx") as archive:
+    with zipfile.ZipFile(ROOT/"docs/assignment/第三次上机题目.docx") as archive:
         with tempfile.TemporaryDirectory() as temporary:
             for name, target in (("image1.wmf", "original_objective.png"),
                                  ("image2.wmf", "original_constraints.png")):
@@ -133,7 +133,7 @@ def main():
             subprocess.run(
                 ["soffice", f"-env:UserInstallation=file://{temporary}/profile",
                  "--headless", "--convert-to", "pdf", "--outdir", temporary,
-                 str(ROOT/"docs/assginment/第三次上机题目.docx")],
+                 str(ROOT/"docs/assignment/第三次上机题目.docx")],
                 check=True, capture_output=True)
             pdf = Path(temporary)/"第三次上机题目.pdf"
             prefix = Path(temporary)/"diagram"

@@ -12,5 +12,5 @@ cd docs/latex
 latexmk -xelatex -interaction=nonstopmode -halt-on-error \
   -outdir=../../.build/latex main.tex
 cp ../../.build/latex/main.pdf \
-  ../../submission/数学建模第三次上机报告_孙泽龙_20241003223.pdf
+  ../../submission/数学建模第三次上机报告.pdf
 printf '\nReport generated in submission/.\n'

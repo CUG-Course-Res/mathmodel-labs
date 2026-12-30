@@ -7,13 +7,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    pdf = ROOT/"submission/数学建模第三次上机报告_孙泽龙_20241003223.pdf"
-    if not pdf.is_file():
-        raise SystemExit("Build the report first.")
+    pdf = ROOT/"submission/数学建模第三次上机报告.pdf"
+    report = pdf
+    if not report.is_file():
+        old = [p for p in pdf.parent.glob(f"{pdf.stem}_*.pdf") if p.is_file()]
+        if len(old) != 1:
+            raise SystemExit("缺少唯一的报告 PDF，请先编译报告。")
+        report = old[0]
     names = [
         "README.md", "requirements.txt", ".gitignore",
         "src/solve.py", "src/verify.py",
-        "docs/assginment/第三次上机题目.docx", "docs/solution_notes.md",
+        "docs/assignment/第三次上机题目.docx", "docs/solution_notes.md",
         "docs/latex/main.tex", "docs/latex/assets/cug-emblem.png",
         "docs/latex/assets/original_graph.png",
         "docs/latex/assets/original_objective.png",
@@ -29,7 +33,7 @@ def main():
         "scripts/make_materials.py", "scripts/build_report.sh",
         "scripts/package_submission.py", "scripts/submit.sh",
     ]
-    paths = [ROOT/name for name in names] + [pdf]
+    paths = [ROOT/name for name in names] + [report]
     for part in (1, 2, 3):
         screenshot = ROOT/f"results/screenshots/problem{part}_terminal.png"
         if screenshot.is_file():
@@ -38,10 +42,14 @@ def main():
         if not path.is_file():
             raise FileNotFoundError(path.relative_to(ROOT))
     paths = sorted(set(paths))
+
+    def archive_path(path):
+        return (pdf if path == report else path).relative_to(ROOT)
+
     output = ROOT/"submission/project-03_提交材料.zip"
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in paths:
-            archive.write(path, Path("project-03")/path.relative_to(ROOT))
+            archive.write(path, Path("project-03")/archive_path(path))
     with zipfile.ZipFile(output) as archive:
         if archive.testzip() is not None:
             raise AssertionError("ZIP checksum failure.")
@@ -49,7 +57,7 @@ def main():
             archive.extractall(temporary)
             extracted = Path(temporary)/"project-03"
             for path in paths:
-                relative = path.relative_to(ROOT)
+                relative = archive_path(path)
                 if (extracted/relative).read_bytes() != path.read_bytes():
                     raise AssertionError(f"Content mismatch: {relative}")
             for required in ("src/solve.py", "src/verify.py",
